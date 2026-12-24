@@ -1,0 +1,59 @@
+# GPU:  docker compose --profile gpu up -d --build
+# CPU:  docker compose --profile cpu up -d --build
+#
+# Model weights are cached in the `model-cache` volume, so they download only once.
+
+x-voice-api: &voice-api
+  env_file:
+    - path: .env
+      required: false
+  ports:
+    - "${PORT:-8000}:8000"
+  volumes:
+    - model-cache:/models
+  restart: unless-stopped
+  init: true
+  logging:
+    driver: json-file
+    options:
+      max-size: "20m"
+      max-file: "5"
+
+services:
+  voice-api:
+    <<: *voice-api
+    profiles: ["gpu"]
+    image: voice-api:gpu
+    build:
+      context: .
+      args:
+        BASE_IMAGE: nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cu126
+    environment:
+      DEVICE: ${DEVICE:-auto}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  voice-api-cpu:
+    <<: *voice-api
+    profiles: ["cpu"]
+    image: voice-api:cpu
+    build:
+      context: .
+      args:
+        BASE_IMAGE: ubuntu:24.04
+        TORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
+    environment:
+      DEVICE: cpu
+      STT_COMPUTE_TYPE: int8
+      # large-v3-turbo works on CPU but is slow; distil/small models are more practical.
+      STT_MODEL: ${STT_MODEL:-small}
+      STT_BEAM_SIZE: ${STT_BEAM_SIZE:-1}
+
+volumes:
+  model-cache:
