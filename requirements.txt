@@ -1,21 +1,18 @@
-# --- API ---------------------------------------------------------------------
+
+# --- API ---
 fastapi>=0.115,<1.0
 uvicorn[standard]>=0.32
 pydantic>=2.9,<3.0
 pydantic-settings>=2.7,<3.0
 python-multipart>=0.0.18
 
-# --- Audio -------------------------------------------------------------------
-numpy>=1.26,<3.0
+# --- Audio ---
+numpy>=1.26,<2.0
 soundfile>=0.12
 
-# --- STT: faster-whisper (CTranslate2 + Silero VAD; decodes uploads via PyAV) --
+# --- Speech-to-Text ---
 faster-whisper>=1.1.1
 
-# --- TTS: Kokoro-82M -----------------------------------------------------------
-# torch is installed first in the Dockerfile from the CUDA or CPU wheel index;
-# a plain `pip install -r requirements.txt` pulls the default build.
-torch==2.2.2
+# --- Text-to-Speech ---
 kokoro>=0.9.4
 misaki[en]>=0.9.4
-# For other Kokoro languages add e.g. misaki[ja] or misaki[zh] and set TTS_LANGUAGES.

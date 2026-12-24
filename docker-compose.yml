@@ -8,7 +8,7 @@ x-voice-api: &voice-api
     - path: .env
       required: false
   ports:
-    - "${PORT:-8000}:8000"
+    - "${PORT:-8000}:${PORT:-8000}"
   volumes:
     - model-cache:/models
   restart: unless-stopped
@@ -30,6 +30,7 @@ services:
         BASE_IMAGE: nvidia/cuda:12.6.3-cudnn-runtime-ubuntu24.04
         TORCH_INDEX_URL: https://download.pytorch.org/whl/cu126
     environment:
+      PORT: ${PORT:-8000}
       DEVICE: ${DEVICE:-auto}
     deploy:
       resources:
@@ -49,6 +50,7 @@ services:
         BASE_IMAGE: ubuntu:24.04
         TORCH_INDEX_URL: https://download.pytorch.org/whl/cpu
     environment:
+      PORT: ${PORT:-8000}
       DEVICE: cpu
       STT_COMPUTE_TYPE: int8
       # large-v3-turbo works on CPU but is slow; distil/small models are more practical.
